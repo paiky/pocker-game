@@ -1,0 +1,566 @@
+<!--pages/game/game.wxml-->
+<view class="game-root">
+
+  <!-- ① 顶部状态栏 -->
+  <view class="status-bar {{!isBalanced ? 'warning-shake' : ''}}">
+    <text class="room-code"># {{roomCode}}</text>
+    <view class="balance-tag {{isBalanced ? 'balance-ok' : 'balance-err'}}">
+      <text class="balance-text">{{isBalanced ? '✓账目平衡' : '✕账目不平'}}</text>
+    </view>
+    <view class="phase-badge phase-{{roundStatus}}">
+      <text class="phase-text">{{roundStatus === 'drawing' ? '🃏摸牌中' : roundStatus === 'settling' ? '⏳等待结算' : roundStatus === 'settled' ? '✓已结算' : '⌛等待开局'}}</text>
+    </view>
+    <view class="menu-btn" bindtap="onMenu" hover-class="hover-dim">
+      <text class="menu-dots">···</text>
+    </view>
+  </view>
+
+  <!-- ② 绿色牌桌区（flex-grow） -->
+  <view class="table-area">
+    <view class="felt">
+
+      <!-- ② - a 顶部玩家区（1人时出现） -->
+      <view class="zone-top" wx:if="{{layout.top.length > 0}}">
+        <view
+          class="player-top {{p.isCurrentDrawer ? 'current-drawer' : ''}}"
+          wx:for="{{layout.top}}"
+          wx:key="id"
+          wx:for-item="p"
+        >
+          <view class="pt-info">
+            <view class="avatar-wrap">
+              <view class="avatar av-sm" style="background:{{p.color}}">
+                <text class="av-letter">{{p.initial}}</text>
+              </view>
+              <view class="dealer-badge" wx:if="{{p.isDealer}}"><text class="dealer-text">庄</text></view>
+            </view>
+            <view class="pt-text">
+              <text class="p-name">{{p.nickname}}</text>
+              <text class="p-score" style="color:{{p.scoreColor}}">{{p.scoreText}}</text>
+            </view>
+          </view>
+          <view class="pt-hands-wrap" wx:if="{{roundStatus !== 'idle'}}">
+            <view class="pt-cards" wx:for="{{p.hands}}" wx:key="handIndex" wx:for-item="h">
+              <!-- 已亮牌：显示正面 -->
+              <block wx:if="{{h.revealedCards && h.revealedCards.length > 0}}">
+                <view
+                  wx:for="{{h.revealedCards}}"
+                  wx:key="index"
+                  wx:for-item="rc"
+                  class="card cb-sm opp-face deal-top {{rc.suit === '♥' || rc.suit === '♦' ? 'opp-red' : rc.isJoker ? 'opp-joker' : 'opp-black'}}"
+                  style="transform:rotate({{index === 0 ? -5 : 5}}deg);animation-delay:{{index * 80}}ms"
+                >
+                  <text class="opp-rank">{{rc.isJoker ? '🃏' : rc.rank}}</text>
+                  <text class="opp-suit" wx:if="{{!rc.isJoker}}">{{rc.suit}}</text>
+                </view>
+              </block>
+              <!-- 盖牌：显示背面 -->
+              <block wx:else>
+                <view
+                  class="card card-back cb-sm deal-top"
+                  wx:for="{{h.backs}}"
+                  wx:key="index"
+                  wx:for-item="b"
+                  style="transform:rotate({{b.rot}}deg);margin-left:{{index > 0 ? '-26rpx' : '0'}};animation-delay:{{b.delay}}ms"
+                ></view>
+              </block>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- ② - b 中心行：左 | 中央牌桌 | 右 -->
+      <view class="center-row">
+
+        <!-- 左侧玩家列 -->
+        <view class="zone-side" wx:if="{{layout.left.length > 0}}">
+          <view
+            class="player-side {{p.isCurrentDrawer ? 'current-drawer' : ''}}"
+            wx:for="{{layout.left}}"
+            wx:key="id"
+            wx:for-item="p"
+          >
+            <view class="ps-hands-wrap" wx:if="{{roundStatus !== 'idle'}}">
+              <view class="ps-cards" wx:for="{{p.hands}}" wx:key="handIndex" wx:for-item="h">
+                <!-- 已亮牌 -->
+                <block wx:if="{{h.revealedCards && h.revealedCards.length > 0}}">
+                  <view
+                    wx:for="{{h.revealedCards}}"
+                    wx:key="index"
+                    wx:for-item="rc"
+                    class="card cb-xs opp-face deal-left {{rc.suit === '♥' || rc.suit === '♦' ? 'opp-red' : rc.isJoker ? 'opp-joker' : 'opp-black'}}"
+                    style="transform:rotate({{index === 0 ? -4 : 4}}deg) translateX({{index * -6}}rpx);animation-delay:{{index * 80}}ms"
+                  >
+                    <text class="opp-rank opp-rank-xs">{{rc.isJoker ? '🃏' : rc.rank}}</text>
+                    <text class="opp-suit opp-suit-xs" wx:if="{{!rc.isJoker}}">{{rc.suit}}</text>
+                  </view>
+                </block>
+                <!-- 盖牌 -->
+                <block wx:else>
+                  <view
+                    class="card card-back cb-xs deal-left"
+                    wx:for="{{h.backs}}"
+                    wx:key="index"
+                    wx:for-item="b"
+                    style="transform:rotate({{b.rot}}deg);margin-left:{{index > 0 ? '-20rpx' : '0'}};animation-delay:{{b.delay}}ms"
+                  ></view>
+                </block>
+              </view>
+            </view>
+            <view class="ps-info-row">
+              <view class="avatar-wrap">
+                <view class="avatar av-xs" style="background:{{p.color}}">
+                  <text class="av-letter">{{p.initial}}</text>
+                </view>
+                <view class="dealer-badge dealer-badge-xs" wx:if="{{p.isDealer}}"><text class="dealer-text">庄</text></view>
+              </view>
+              <view class="ps-text">
+                <text class="p-name p-name-sm">{{p.nickname}}</text>
+                <text class="p-score p-score-sm" style="color:{{p.scoreColor}}">{{p.scoreText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 中央牌桌：牌堆 + 底池 -->
+        <view class="center-table">
+          <!-- 牌堆 -->
+          <view class="deck-wrap" bindtap="onDraw" hover-class="hover-dim">
+            <view class="deck-stack">
+              <view
+                class="card card-back cb-md deal-top"
+                wx:for="{{[1,2,3,4,5]}}"
+                wx:key="index"
+                style="position:absolute;bottom:{{index*3}}rpx;left:{{index*(-1)}}rpx;z-index:{{index}}"
+              ></view>
+            </view>
+            <text class="deck-count">{{deckCount}} 张</text>
+            <text class="deck-hint">点击摸牌</text>
+          </view>
+          <!-- 底池 -->
+          <view class="pot-box" wx:if="{{potAmount > 0}}">
+            <text class="pot-label">底池</text>
+            <text class="pot-amount">¥{{potAmount}}</text>
+          </view>
+        </view>
+
+        <!-- 右侧玩家列 -->
+        <view class="zone-side" wx:if="{{layout.right.length > 0}}">
+          <view
+            class="player-side {{p.isCurrentDrawer ? 'current-drawer' : ''}}"
+            wx:for="{{layout.right}}"
+            wx:key="id"
+            wx:for-item="p"
+          >
+            <view class="ps-hands-wrap" wx:if="{{roundStatus !== 'idle'}}">
+              <view class="ps-cards" wx:for="{{p.hands}}" wx:key="handIndex" wx:for-item="h">
+                <!-- 已亮牌 -->
+                <block wx:if="{{h.revealedCards && h.revealedCards.length > 0}}">
+                  <view
+                    wx:for="{{h.revealedCards}}"
+                    wx:key="index"
+                    wx:for-item="rc"
+                    class="card cb-xs opp-face deal-right {{rc.suit === '♥' || rc.suit === '♦' ? 'opp-red' : rc.isJoker ? 'opp-joker' : 'opp-black'}}"
+                    style="transform:rotate({{index === 0 ? -4 : 4}}deg) translateX({{index * 6}}rpx);animation-delay:{{index * 80}}ms"
+                  >
+                    <text class="opp-rank opp-rank-xs">{{rc.isJoker ? '🃏' : rc.rank}}</text>
+                    <text class="opp-suit opp-suit-xs" wx:if="{{!rc.isJoker}}">{{rc.suit}}</text>
+                  </view>
+                </block>
+                <!-- 盖牌 -->
+                <block wx:else>
+                  <view
+                    class="card card-back cb-xs deal-right"
+                    wx:for="{{h.backs}}"
+                    wx:key="index"
+                    wx:for-item="b"
+                    style="transform:rotate({{b.rot}}deg);margin-left:{{index > 0 ? '-20rpx' : '0'}};animation-delay:{{b.delay}}ms"
+                  ></view>
+                </block>
+              </view>
+            </view>
+            <view class="ps-info-row">
+              <view class="avatar-wrap">
+                <view class="avatar av-xs" style="background:{{p.color}}">
+                  <text class="av-letter">{{p.initial}}</text>
+                </view>
+                <view class="dealer-badge dealer-badge-xs" wx:if="{{p.isDealer}}"><text class="dealer-text">庄</text></view>
+              </view>
+              <view class="ps-text">
+                <text class="p-name p-name-sm">{{p.nickname}}</text>
+                <text class="p-score p-score-sm" style="color:{{p.scoreColor}}">{{p.scoreText}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+      </view><!-- end center-row -->
+
+      <!-- ② - c 我的手牌区 -->
+      <view class="my-zone">
+
+        <!-- 我的信息栏 -->
+        <view class="my-info-bar">
+          <view class="avatar-wrap">
+            <view class="avatar av-sm my-av" style="background:{{myPlayer.color}}">
+              <text class="av-letter">{{myPlayer.initial}}</text>
+            </view>
+            <view class="dealer-badge" wx:if="{{myPlayer.isDealer}}"><text class="dealer-text">庄</text></view>
+          </view>
+          <text class="my-name">{{myPlayer.nickname}}</text>
+          <text class="my-score" style="color:{{myPlayer.scoreColor}}">{{myPlayer.scoreText}}</text>
+          <view class="my-tag"><text class="my-tag-text">我</text></view>
+        </view>
+
+        <!-- 倒计时条（轮到我时显示） -->
+        <view class="countdown-wrap" wx:if="{{drawCountdown > 0}}">
+          <view class="countdown-bar">
+            <view class="countdown-fill" style="width:{{countdownPct}}%"></view>
+          </view>
+          <text class="countdown-num">{{drawCountdown}}s</text>
+        </view>
+
+        <!-- 组数选择（局间等待，非庄家显示） -->
+        <view
+          class="hand-count-bar"
+          wx:if="{{!myPlayer.isDealer && (roundStatus === 'idle' || roundStatus === 'settled' || !roundStatus)}}"
+        >
+          <text class="hc-label">牌组数量</text>
+          <view
+            class="hc-btn {{myHandCount === 1 ? 'hc-active' : ''}}"
+            bindtap="onSetHandCount" data-count="1"
+          ><text>1组</text></view>
+          <view
+            class="hc-btn {{myHandCount === 2 ? 'hc-active' : ''}}"
+            bindtap="onSetHandCount" data-count="2"
+          ><text>2组</text></view>
+          <view
+            class="hc-btn {{myHandCount === 3 ? 'hc-active' : ''}}"
+            bindtap="onSetHandCount" data-count="3"
+          ><text>3组</text></view>
+        </view>
+
+        <!-- 手牌展示（多组循环） -->
+        <block wx:for="{{myHandGroups}}" wx:key="handIndex" wx:for-item="group">
+
+          <!-- 多组时显示组标题 -->
+          <view class="hand-group-label" wx:if="{{myHandGroups.length > 1}}">
+            <text>第 {{group.handIndex + 1}} 组</text>
+            <text wx:if="{{group.isMyTurn}}" class="hand-turn-badge">轮到我</text>
+          </view>
+
+          <!-- 手牌展示 -->
+          <view class="my-hand" wx:if="{{group.handDisplay.length > 0}}">
+            <block wx:for="{{group.handDisplay}}" wx:key="animKey" wx:for-item="card">
+              <!-- 鬼牌 -->
+              <view
+                wx:if="{{card.isJoker}}"
+                class="card card-joker deal-up {{card.isRevealed ? 'card-revealed' : ''}}"
+                bindtap="onOpenJokerPicker"
+                data-card-index="{{card.cardIndex}}"
+                data-hand-index="{{group.handIndex}}"
+                style="margin-left:{{index > 0 ? '-28rpx' : '0'}};z-index:{{index + 1}};animation-delay:{{index * 80}}ms"
+              >
+                <text class="joker-icon">🃏</text>
+                <text wx:if="{{card.hasJokerSub}}" class="joker-sub">{{card.jokerSub.rank}}{{card.jokerSub.suit}}</text>
+                <text wx:else class="joker-hint">点击
+选牌</text>
+              </view>
+              <view
+                wx:else
+                class="card card-face deal-up {{card.isRevealed ? 'card-revealed' : ''}}"
+                style="transform:rotate({{card.rot}}deg);margin-left:{{index > 0 ? '-28rpx' : '0'}};z-index:{{card.isRevealed ? 99 : index + 1}};animation-delay:{{index * 80}}ms"
+              >
+                <text class="card-tl {{card.isRed ? 'c-red' : 'c-black'}}">{{card.rank}}</text>
+                <text class="card-ts {{card.isRed ? 'c-red' : 'c-black'}}">{{card.suit}}</text>
+                <text class="card-cs {{card.isRed ? 'c-red' : 'c-black'}}">{{card.suit}}</text>
+              </view>
+            </block>
+          </view>
+
+          <!-- 摸牌 / 跳过 操作按鈕（轮到该组时显示） -->
+          <view class="draw-action-row" wx:if="{{group.isMyTurn}}">
+            <view class="draw-btn" bindtap="onDraw" hover-class="hover-dim">
+              <text class="draw-btn-text">🃔 摸牌</text>
+            </view>
+            <view class="skip-btn" bindtap="onSkip" hover-class="hover-dim">
+              <text class="skip-btn-text">⏭ 跳过</text>
+            </view>
+          </view>
+
+        </block>
+
+        <!-- 暂无手牌占位 -->
+        <view class="my-hand-empty" wx:if="{{myHandGroups.length === 0}}">
+          <text class="my-hand-empty-text">等待发牌...</text>
+        </view>
+
+      </view>
+
+    </view><!-- end felt -->
+  </view><!-- end table-area -->
+
+  <!-- ③ 记账面板（仅 manualAccountingEnabled 时显示） -->
+  <view class="accounting-panel {{manualAccountingEnabled ? '' : 'panel-hidden'}}" wx:if="{{manualAccountingEnabled}}">
+    <!-- 把手区（点击收起/展开） -->
+    <view class="panel-handle" bindtap="togglePanel" hover-class="hover-dim">
+      <view class="handle-bar"></view>
+      <text class="panel-title">{{panelOpen ? '▾ 手动记账' : '▴ 手动记账 · 点击展开'}}</text>
+      <text class="my-balance-mini" style="color:{{myPlayer.scoreColor}}">{{myPlayer.scoreText}}</text>
+    </view>
+
+    <!-- 面板主体 -->
+    <view class="panel-body {{panelOpen ? '' : 'panel-closed'}}">
+      <!-- 金额输入（移除快捷金额 chips） -->
+      <view class="amount-box">
+        <text class="amount-prefix">¥</text>
+        <input
+          class="amount-input"
+          type="digit"
+          value="{{inputAmount}}"
+          placeholder="0"
+          placeholder-class="amount-ph"
+          bindinput="onAmountInput"
+          cursor-spacing="50"
+        />
+      </view>
+
+      <!-- 赢/输按钮 -->
+      <view class="action-row">
+        <button class="action-btn btn-win" bindtap="onWin">🏆 赢了</button>
+        <button class="action-btn btn-lose" bindtap="onLose">💸 输了</button>
+      </view>
+
+      <!-- 撤销（随面板展开显示） -->
+      <view class="secondary-row">
+        <view class="sa-btn" bindtap="onUndo" hover-class="hover-dim">
+          <text class="sa-text">← 撤销</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 飘字动画元素（纯 CSS 动画，无 JS bridge） -->
+  <text
+    wx:if="{{showFloat}}"
+    class="float-text float-anim {{floatType === 'win' ? 'ft-win' : 'ft-lose'}}"
+  >{{floatText}}</text>
+
+  <!-- 流水弹窗 -->
+  <view class="ledger-mask" wx:if="{{showLedger}}" bindtap="onCloseLedger">
+    <view class="ledger-sheet" catchtap="">
+      <view class="ledger-header">
+        <text class="ledger-title">📋 记账流水</text>
+        <view class="ledger-close" bindtap="onCloseLedger"><text>✕</text></view>
+      </view>
+      <scroll-view class="ledger-body" scroll-y show-scrollbar="{{false}}">
+        <view wx:if="{{ledgerList.length === 0}}" class="ledger-empty">
+          <text class="ledger-empty-text">暂无记录</text>
+        </view>
+        <view
+          class="ledger-row {{item.undone ? 'ledger-undone' : ''}}"
+          wx:for="{{ledgerList}}"
+          wx:key="id"
+        >
+          <text class="lr-name">{{item.nickname}}</text>
+          <text class="lr-type">{{item.typeText}}</text>
+          <text class="lr-amount" style="color:{{item.amountColor}}">{{item.amountText}}</text>
+          <text class="lr-time">{{item.timeText}}</text>
+          <text class="lr-undone-tag" wx:if="{{item.undone}}">已撤销</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 4B-1: 鬼牌选择弹窗 -->
+  <view class="joker-mask" wx:if="{{showJokerPicker}}" bindtap="onCloseJokerPicker">
+    <view class="joker-sheet" catchtap="">
+      <view class="joker-header">
+        <text class="joker-title">🃏 选择替代牌</text>
+        <view class="joker-close" bindtap="onCloseJokerPicker"><text>✕</text></view>
+      </view>
+      <!-- 4行（花色）× 13列（点数）= 52 张 -->
+      <scroll-view class="joker-grid-wrap" scroll-y show-scrollbar="{{false}}">
+        <view class="joker-suit-row" wx:for="{{['♠','♥','♦','♣']}}" wx:key="index" wx:for-item="suit">
+          <view
+            class="joker-cell {{cell.isRed ? 'jc-red' : 'jc-black'}} {{cell.isOptimal ? 'jc-optimal' : ''}}"
+            wx:for="{{jokerPickerCards}}"
+            wx:key="key"
+            wx:for-item="cell"
+            wx:if="{{cell.suit === suit}}"
+            bindtap="onConfirmJoker"
+            data-rank="{{cell.rank}}"
+            data-suit="{{cell.suit}}"
+            hover-class="joker-cell-hover"
+          >
+            <text class="jc-rank">{{cell.rank}}</text>
+            <text class="jc-suit">{{cell.suit}}</text>
+            <text class="jc-opt-badge" wx:if="{{cell.isOptimal}}">荐</text>
+          </view>
+        </view>
+      </scroll-view>
+      <!-- 双鬼不替换按钮 -->
+      <view class="joker-footer" wx:if="{{allowSkipJoker}}">
+        <button class="joker-skip-btn" bindtap="onConfirmJoker" data-rank="Joker" data-suit="joker">保留原牌 (作为0点)</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- [功能1] 结算战报弹窗：全员弹出，不可随意关闭 -->
+  <view class="settle-mask" wx:if="{{showSettleResult}}">
+    <view class="settle-sheet" catchtap="">
+      <view class="settle-header">
+        <text class="settle-title">🏆 本局战报</text>
+        <view class="settle-close" bindtap="onCloseSettleResult"><text>✕</text></view>
+      </view>
+      <scroll-view class="settle-body" scroll-y show-scrollbar="{{false}}">
+
+        <!-- 庄家手牌 -->
+        <view class="settle-dealer-block" wx:if="{{settleDealer}}">
+          <view class="spr-left">
+            <text class="settle-dealer-label">庄家底牌</text>
+            <view class="settle-cards-row">
+              <view
+                class="settle-card {{c.isJoker ? 'stc-joker' : (c.suit === '♥' || c.suit === '♦' ? 'stc-red' : 'stc-black')}}"
+                wx:for="{{settleDealer.cards}}"
+                wx:key="index"
+                wx:for-item="c"
+              >
+                <text class="stc-rank">{{c.rank}}</text>
+                <text class="stc-suit">{{c.isJoker ? '🃏' : c.suit}}</text>
+              </view>
+            </view>
+            <view class="settle-row-footer">
+              <view class="settle-hand-tag">{{settleDealer.handEval}}</view>
+              <view class="settle-points-badge">{{settleDealer.points}}点</view>
+            </view>
+          </view>
+          <view class="spr-right" wx:if="{{settleDealer.totalDelta !== undefined}}">
+            <text class="spr-delta {{settleDealer.totalDelta > 0 ? 'delta-win' : settleDealer.totalDelta < 0 ? 'delta-lose' : 'delta-zero'}}">
+              {{settleDealer.totalDelta > 0 ? '+' : ''}}{{settleDealer.totalDelta}}
+            </text>
+            <text class="spr-multiplier">总盈亏</text>
+          </view>
+        </view>
+
+        <view class="settle-divider"></view>
+
+        <!-- 每个玩家结算行 (外层循环按玩家) -->
+        <view
+          class="settle-player-row {{item.playerDelta > 0 ? 'spr-win' : item.playerDelta === 0 ? '' : 'spr-lose'}}"
+          wx:for="{{settleResults}}"
+          wx:key="playerId"
+          wx:for-item="item"
+        >
+          <!-- 玩家整体信息列 -->
+          <view class="spr-left">
+            <text class="spr-name">{{item.nickname}}</text>
+            
+            <!-- 每组手牌细节循环 (竖向排列) -->
+            <view class="spr-hand-details" wx:for="{{item.hands}}" wx:key="handIndex" wx:for-item="h">
+              <view class="settle-cards-row spr-cards">
+                <view
+                  class="settle-card stc-sm {{c.isJoker ? 'stc-joker' : (c.suit === '♥' || c.suit === '♦' ? 'stc-red' : 'stc-black')}}"
+                  wx:for="{{h.cards}}"
+                  wx:key="index"
+                  wx:for-item="c"
+                >
+                  <text class="stc-rank">{{c.rank}}</text>
+                  <text class="stc-suit">{{c.isJoker ? '🃏' : c.suit}}</text>
+                </view>
+              </view>
+              <view class="settle-row-footer">
+                <view class="settle-hand-tag stht-sm">{{h.handEval}}</view>
+                <view class="settle-points-badge stpb-sm">{{h.points}}点</view>
+                <text class="spr-multiplier" style="margin-left:8rpx;font-size:20rpx;">{{h.multiplier}}x</text>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 玩家总盈亏 -->
+          <view class="spr-right">
+            <text class="spr-delta {{item.playerDelta > 0 ? 'delta-win' : item.playerDelta < 0 ? 'delta-lose' : 'delta-zero'}}">
+              {{item.playerDelta > 0 ? '+' : ''}}{{item.playerDelta}}
+            </text>
+            <text class="spr-multiplier-total" style="font-size:20rpx;color:#aaa">总盈亏</text>
+          </view>
+        </view>
+
+      </scroll-view>
+
+      <!-- 底部操作区：仅房主或庄家可操作，否则只显示等待语 -->
+      <view class="settle-footer">
+        <!-- 牌组数量选择（非庄家可设置） -->
+        <view class="settle-handcount-bar" wx:if="{{!myPlayer.isDealer}}">
+          <text class="settle-hc-label">下局牌组数量</text>
+          <view class="settle-hc-control">
+            <view
+              class="settle-hc-item {{myHandCount === 1 ? 'hc-item-active' : ''}}"
+              bindtap="onSetHandCount" data-count="1"
+            ><text>1 组</text></view>
+            <view
+              class="settle-hc-item {{myHandCount === 2 ? 'hc-item-active' : ''}}"
+              bindtap="onSetHandCount" data-count="2"
+            ><text>2 组</text></view>
+            <view
+              class="settle-hc-item {{myHandCount === 3 ? 'hc-item-active' : ''}}"
+              bindtap="onSetHandCount" data-count="3"
+            ><text>3 组</text></view>
+          </view>
+        </view>
+
+        <block wx:if="{{myPlayer.isOwner || myPlayer.isDealer}}">
+          <view class="settle-footer-actions">
+            <!-- 仅房主可更换庄家 -->
+            <view
+              wx:if="{{myPlayer.isOwner}}"
+              class="settle-setdealer-btn"
+              bindtap="onSetDealer"
+              hover-class="hover-dim"
+            >
+              <text class="settle-setdealer-text">👑 设置庄家</text>
+            </view>
+            <!-- 房主和庄家都可开始新局（5秒倒计时） -->
+            <view
+              class="settle-newround-btn {{settleCountdown > 0 ? 'settle-newround-disabled' : ''}}"
+              bindtap="onSettleStartNewRound"
+              hover-class="{{settleCountdown > 0 ? '' : 'hover-dim'}}"
+            >
+              <text class="settle-newround-text">{{settleCountdown > 0 ? '🕐 ' + settleCountdown + 's 后可开始' : '🃏 开始新局'}}</text>
+            </view>
+          </view>
+        </block>
+        <view wx:else class="settle-waiting-hint">
+          <text class="settle-waiting-text">等待庄家开始新局...</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+<!-- 修改昵称弹窗 -->
+<view class="nickname-mask" wx:if="{{showNicknameDialog}}" catchtap="onNicknameDialogCancel">
+  <view class="nickname-sheet" catchtap="" style="margin-bottom: {{keyboardHeight || 0}}px; transition: margin-bottom 0.2s ease-out;">
+    <text class="nickname-title">修改昵称</text>
+    <input
+      class="nickname-input"
+      value="{{nicknameInput}}"
+      bindinput="onNicknameInput"
+      bindblur="onNicknameBlur"
+      bindkeyboardheightchange="onKeyboardHeightChange"
+      adjust-position="{{false}}"
+      placeholder="请输入新昵称（最多16字）"
+      maxlength="16"
+      focus="{{showNicknameDialog}}"
+    />
+    <view class="nickname-actions">
+      <view class="nickname-cancel-btn" bindtap="onNicknameDialogCancel">
+        <text>取消</text>
+      </view>
+      <view class="nickname-confirm-btn" bindtap="onNicknameDialogConfirm">
+        <text>确认</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+</view>

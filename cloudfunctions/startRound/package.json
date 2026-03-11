@@ -1,0 +1,9 @@
+{
+    "name": "startRound",
+    "version": "1.0.0",
+    "description": "开始新一轮牌局",
+    "main": "index.js",
+    "dependencies": {
+        "wx-server-sdk": "~2.6.3"
+    }
+}

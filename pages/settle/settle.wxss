@@ -1,0 +1,256 @@
+/* pages/settle/settle.wxss */
+
+/* ─────────────── 根容器 ─────────────── */
+.settle-root {
+  min-height: 100vh;
+  background: #0d0d0d;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 60rpx;
+}
+
+/* ─────────────── 加载 ─────────────── */
+.loading-mask {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+}
+.loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 6rpx solid #333;
+  border-top-color: #ffd700;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: #c9a84c; font-size: 28rpx; }
+
+/* ─────────────── 错误 ─────────────── */
+.error-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+}
+.error-icon { font-size: 80rpx; }
+.error-msg { color: #ff4d4f; font-size: 28rpx; }
+.btn-back {
+  margin-top: 20rpx;
+  padding: 16rpx 48rpx;
+  border: 2rpx solid #c9a84c;
+  border-radius: 40rpx;
+  color: #c9a84c;
+  font-size: 28rpx;
+}
+
+/* ─────────────── 顶部 Header ─────────────── */
+.header {
+  position: relative;
+  padding: 50rpx 40rpx 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1rpx solid #2a2218;
+  overflow: hidden;
+}
+.header-deco-left,
+.header-deco-right {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 6rpx;
+  background: linear-gradient(to bottom, transparent, #c9a84c, transparent);
+}
+.header-deco-left { left: 0; }
+.header-deco-right { right: 0; }
+.header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+.header-title {
+  font-size: 52rpx;
+  font-weight: 900;
+  color: #ffd700;
+  text-shadow: 0 0 20rpx rgba(255, 215, 0, 0.5);
+  letter-spacing: 4rpx;
+}
+.header-sub {
+  font-size: 26rpx;
+  color: #c9a84c;
+  opacity: 0.8;
+}
+.settled-badge {
+  margin-top: 8rpx;
+  padding: 6rpx 24rpx;
+  background: rgba(82, 196, 26, 0.15);
+  border: 1rpx solid #52c41a;
+  border-radius: 20rpx;
+}
+.settled-text { color: #52c41a; font-size: 24rpx; }
+
+/* ─────────────── 通用 Section ─────────────── */
+.section {
+  margin: 32rpx 32rpx 0;
+  background: #161109;
+  border: 1rpx solid #2a2218;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+.section-title {
+  display: block;
+  padding: 24rpx 32rpx 20rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #c9a84c;
+  border-bottom: 1rpx solid #2a2218;
+  letter-spacing: 2rpx;
+}
+
+/* ─────────────── 排行榜 ─────────────── */
+.rank-list { padding: 8rpx 0; }
+.rank-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #1e1710;
+  transition: background 0.2s;
+}
+.rank-row:last-child { border-bottom: none; }
+.rank-top3 {
+  background: rgba(201, 168, 76, 0.06);
+}
+.rank-first {
+  background: rgba(255, 215, 0, 0.08);
+}
+.rank-badge {
+  width: 52rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.rank-medal { font-size: 36rpx; }
+.rank-avatar {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 20rpx 0 8rpx;
+  flex-shrink: 0;
+  box-shadow: 0 0 10rpx rgba(0,0,0,0.5);
+}
+.av-letter {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+.rank-name {
+  flex: 1;
+  color: #f0e6cc;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+.rank-name-gold {
+  color: #ffd700;
+  font-size: 34rpx;
+  font-weight: 700;
+  text-shadow: 0 0 10rpx rgba(255,215,0,0.3);
+}
+.rank-score {
+  font-size: 32rpx;
+  font-weight: 700;
+  min-width: 100rpx;
+  text-align: right;
+}
+/* 第一名分值特大 */
+.rank-first .rank-score {
+  font-size: 48rpx;
+}
+
+/* ─────────────── 欠账清单 ─────────────── */
+.transfer-list { padding: 8rpx 0; }
+.transfer-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 32rpx;
+  border-bottom: 1rpx solid #1e1710;
+  gap: 16rpx;
+}
+.transfer-row:last-child { border-bottom: none; }
+.t-from {
+  font-size: 30rpx;
+  color: #ff4d4f;
+  font-weight: 600;
+}
+.t-arrow {
+  font-size: 30rpx;
+  color: #07c160;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.t-to {
+  font-size: 30rpx;
+  color: #52c41a;
+  font-weight: 600;
+  flex: 1;
+}
+.t-amount {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ffd700;
+  min-width: 110rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+
+/* 无欠款 */
+.no-debt { padding: 40rpx; text-align: center; }
+.no-debt-text { color: #52c41a; font-size: 30rpx; }
+
+/* ─────────────── 操作按钮 ─────────────── */
+.action-area {
+  margin: 40rpx 32rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.action-btn {
+  width: 100%;
+  height: 96rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  transition: opacity 0.15s;
+}
+.btn-hover { opacity: 0.75; }
+.btn-save {
+  background: linear-gradient(135deg, #ffd700, #c9a84c);
+  color: #0d0d0d;
+}
+.btn-share {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1rpx solid #c9a84c;
+  color: #c9a84c;
+}
+.btn-settle {
+  background: linear-gradient(135deg, #ff4d4f, #cf1322);
+  color: #fff;
+}
+.btn-back {
+  background: transparent;
+  border: 1rpx solid #333;
+  color: #888;
+}

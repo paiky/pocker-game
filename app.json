@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/game/game",
+    "pages/settle/settle"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d0d0d",
+    "navigationBarTitleText": "Poker Game",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0d0d0d"
+  },
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "保存战报截图到你的相册"
+    }
+  },
+  "cloud": true,
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

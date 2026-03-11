@@ -1,0 +1,114 @@
+<!--pages/settle/settle.wxml-->
+<view class="settle-root">
+
+  <!-- 加载中 -->
+  <view class="loading-mask" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">战报加载中...</text>
+  </view>
+
+  <!-- 错误态 -->
+  <view class="error-box" wx:elif="{{error}}">
+    <text class="error-icon">⚠️</text>
+    <text class="error-msg">{{error}}</text>
+    <view class="btn-back" bindtap="onBack">返回</view>
+  </view>
+
+  <!-- 正常内容 -->
+  <block wx:else>
+
+    <!-- ① 顶部标题区 -->
+    <view class="header">
+      <view class="header-deco-left"></view>
+      <view class="header-center">
+        <text class="header-title">🏆 本局战报</text>
+        <text class="header-sub"># {{roomCode}}  ·  历时 {{duration}}</text>
+        <view class="settled-badge" wx:if="{{settled}}">
+          <text class="settled-text">✓ 已结算</text>
+        </view>
+      </view>
+      <view class="header-deco-right"></view>
+    </view>
+
+    <!-- ② 排行榜 -->
+    <view class="section">
+      <text class="section-title">📊 积分排行</text>
+
+      <view class="rank-list">
+        <view
+          wx:for="{{ranklist}}"
+          wx:key="rank"
+          wx:for-item="p"
+          class="rank-row {{p.isTop3 ? 'rank-top3' : ''}} {{p.rank === 1 ? 'rank-first' : ''}}"
+        >
+          <!-- 名次 -->
+          <view class="rank-badge">
+            <text class="rank-medal" style="color:{{p.medalColor}}">{{p.medal}}</text>
+          </view>
+
+          <!-- 头像 -->
+          <view class="rank-avatar" style="background:{{p.color}}">
+            <text class="av-letter">{{p.initial}}</text>
+          </view>
+
+          <!-- 昵称 -->
+          <text class="rank-name {{p.rank === 1 ? 'rank-name-gold' : ''}}">{{p.nickname}}</text>
+
+          <!-- 分值 -->
+          <text class="rank-score" style="color:{{p.scoreColor}}">{{p.scoreText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ③ 欠账清单 -->
+    <view class="section" wx:if="{{transfers.length > 0}}">
+      <text class="section-title">💸 欠账清单</text>
+      <view class="transfer-list">
+        <view
+          class="transfer-row"
+          wx:for="{{transfers}}"
+          wx:key="index"
+          wx:for-item="t"
+        >
+          <text class="t-from">{{t.from}}</text>
+          <text class="t-arrow">→</text>
+          <text class="t-to">{{t.to}}</text>
+          <text class="t-amount">¥{{t.amount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section no-debt" wx:elif="{{!loading}}">
+      <text class="no-debt-text">🎉 账目完全平衡，无需转账！</text>
+    </view>
+
+    <!-- ④ 操作按钮区 -->
+    <view class="action-area">
+      <button class="action-btn btn-save" bindtap="onSaveImage" hover-class="btn-hover">
+        📸 保存战报图
+      </button>
+      <button class="action-btn btn-share" open-type="share" hover-class="btn-hover">
+        📤 分享给牌友
+      </button>
+      <button
+        class="action-btn btn-settle"
+        wx:if="{{isOwner && !settled}}"
+        bindtap="onSettle"
+        hover-class="btn-hover"
+      >
+        🏠 解散房间
+      </button>
+      <button class="action-btn btn-back" bindtap="onBack" hover-class="btn-hover">
+        ← 返回大厅
+      </button>
+    </view>
+
+    <!-- ⑤ 隐藏的 Canvas（用于生成截图） -->
+    <canvas
+      id="report-canvas"
+      type="2d"
+      style="position:fixed;left:-9999rpx;top:0;width:600px;height:900px;"
+    ></canvas>
+
+  </block>
+</view>

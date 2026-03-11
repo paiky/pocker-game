@@ -1,0 +1,9 @@
+{
+    "name": "settleRound",
+    "version": "1.0.0",
+    "description": "结算当前回合",
+    "main": "index.js",
+    "dependencies": {
+        "wx-server-sdk": "~2.6.3"
+    }
+}

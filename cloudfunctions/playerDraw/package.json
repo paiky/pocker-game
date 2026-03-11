@@ -1,0 +1,9 @@
+{
+    "name": "playerDraw",
+    "version": "1.0.0",
+    "description": "玩家摸牌/跳过",
+    "main": "index.js",
+    "dependencies": {
+        "wx-server-sdk": "~2.6.3"
+    }
+}

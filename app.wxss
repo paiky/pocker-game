@@ -1,0 +1,41 @@
+/* app.wxss — 全局样式 & CSS 变量（黑金配色） */
+
+page {
+  /* ===== 背景色 ===== */
+  --bg-primary: #0d0d0d;      /* 主背景，极深黑 */
+  --bg-card: #211a12;         /* 卡片/面板背景，深棕黑 */
+
+  /* ===== 金色系 ===== */
+  --gold-bright: #ffd700;     /* 高亮金，用于重要按钮/标题 */
+  --gold-mid: #c9a84c;        /* 中调金，用于边框/副标题 */
+
+  /* ===== 胜负色 ===== */
+  --win-color: #52c41a;       /* 赢（绿） */
+  --lose-color: #ff4d4f;      /* 输（红） */
+
+  /* ===== 文字色 ===== */
+  --text-primary: #f0e6cc;    /* 主文字，暖白/米金 */
+
+  /* ===== 通用间距 ===== */
+  --spacing-xs: 8rpx;
+  --spacing-sm: 16rpx;
+  --spacing-md: 24rpx;
+  --spacing-lg: 40rpx;
+
+  /* ===== 字体 ===== */
+  --font-size-sm: 24rpx;
+  --font-size-md: 28rpx;
+  --font-size-lg: 36rpx;
+  --font-size-xl: 48rpx;
+
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: var(--font-size-md);
+  box-sizing: border-box;
+}
+
+/* 全局 box-sizing */
+view, text, image, input, button {
+  box-sizing: border-box;
+}

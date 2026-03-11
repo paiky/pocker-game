@@ -1,0 +1,8 @@
+{
+    "usingComponents": {},
+    "navigationBarTitleText": "牌局中",
+    "navigationBarBackgroundColor": "#0d0d0d",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0d0d0d",
+    "disableScroll": true
+}

@@ -1,0 +1,14 @@
+{
+    "name": "joinRoom",
+    "version": "1.0.0",
+    "description": "加入已有牌局房间",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"no tests\" && exit 1"
+    },
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "wx-server-sdk": "~2.6.3"
+    }
+}

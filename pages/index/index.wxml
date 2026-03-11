@@ -1,0 +1,118 @@
+<!--pages/index/index.wxml-->
+<scroll-view class="page" scroll-y enhanced show-scrollbar="{{false}}">
+
+  <!-- ===== Hero Section ===== -->
+  <view class="hero">
+    <!-- 四张扑克牌（纯 CSS 绘制） -->
+    <view class="cards-row">
+      <view class="poker-card" style="transform:rotate(-9deg) translateY(14rpx)">
+        <text class="suit-corner black">♠</text>
+        <text class="suit-big black">♠</text>
+        <text class="suit-corner black suit-bot">♠</text>
+      </view>
+      <view class="poker-card" style="transform:rotate(-3deg) translateY(4rpx)">
+        <text class="suit-corner red">♥</text>
+        <text class="suit-big red">♥</text>
+        <text class="suit-corner red suit-bot">♥</text>
+      </view>
+      <view class="poker-card" style="transform:rotate(3deg) translateY(4rpx)">
+        <text class="suit-corner red">♦</text>
+        <text class="suit-big red">♦</text>
+        <text class="suit-corner red suit-bot">♦</text>
+      </view>
+      <view class="poker-card" style="transform:rotate(9deg) translateY(14rpx)">
+        <text class="suit-corner black">♣</text>
+        <text class="suit-big black">♣</text>
+        <text class="suit-corner black suit-bot">♣</text>
+      </view>
+    </view>
+    <text class="app-title">赛博木虱鱼</text>
+    <text class="app-subtitle">一键记账 · 实时同步 · 分毫不差</text>
+  </view>
+
+  <!-- ===== 昵称输入（共用） ===== -->
+  <view class="form-section">
+    <view class="input-group">
+      <text class="input-label">👤 我的昵称</text>
+      <input
+        class="glass-input"
+        type="text"
+        placeholder="起个响亮的名字"
+        placeholder-class="ph"
+        maxlength="8"
+        value="{{nickname}}"
+        bindinput="onNicknameInput"
+      />
+    </view>
+  </view>
+
+  <!-- ===== 创建区域 ===== -->
+  <view class="btn-section">
+    <button
+      class="btn-create"
+      bindtap="onCreateRoom"
+      loading="{{creating}}"
+      disabled="{{loading}}"
+    >创建新房间</button>
+    <text class="create-hint">系统自动生成专属房间号，分享给牌友即可加入</text>
+  </view>
+
+  <!-- ===== 分割线 ===== -->
+  <view class="divider">
+    <view class="divider-line"></view>
+    <text class="divider-text">或 加入已有房间</text>
+    <view class="divider-line"></view>
+  </view>
+
+  <!-- ===== 加入区域 ===== -->
+  <view class="form-section">
+    <view class="input-group">
+      <text class="input-label">🏠 房间号</text>
+      <input
+        class="glass-input"
+        type="number"
+        placeholder="输入 6 位房间号"
+        placeholder-class="ph"
+        maxlength="6"
+        value="{{roomCode}}"
+        bindinput="onRoomCodeInput"
+      />
+    </view>
+  </view>
+
+  <view class="btn-section">
+    <button
+      class="btn-join"
+      bindtap="onJoinRoom"
+      loading="{{joining}}"
+      disabled="{{loading}}"
+    >加入房间</button>
+  </view>
+
+  <!-- ===== 最近房间 ===== -->
+  <view class="recent-section" wx:if="{{recentRooms.length > 0}}">
+    <view class="recent-header">
+      <text class="recent-title">⏱ 最近房间</text>
+    </view>
+    <view class="recent-list">
+      <view
+        class="recent-item"
+        wx:for="{{recentRooms}}"
+        wx:key="roomCode"
+        bindtap="onJoinRecent"
+        data-room="{{item}}"
+        hover-class="recent-item-hover"
+      >
+        <view class="ri-left">
+          <text class="ri-code"># {{item.roomCode}}</text>
+          <text class="ri-name">{{item.nickname}}</text>
+        </view>
+        <view class="ri-right">
+          <text class="ri-time">{{item.timeText}}</text>
+          <text class="ri-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</scroll-view>

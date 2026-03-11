@@ -1,0 +1,9 @@
+{
+    "name": "update-profile",
+    "version": "1.0.0",
+    "description": "修改玩家昵称",
+    "main": "index.js",
+    "dependencies": {
+        "wx-server-sdk": "~2.6.3"
+    }
+}
