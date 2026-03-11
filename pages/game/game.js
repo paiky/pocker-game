@@ -149,6 +149,12 @@ Page({
         jokerPickerCardIndex: -1,
         jokerPickerHandIndex: 0,    // 当前打开鬼牌弹窗对应的组
 
+        showDrawConfirm: false,
+        drawConfirmInfo: null, // { label, deckIndex, handGroupIndex }
+
+        // [功能3] 倒计时动画
+        globalCountdownText: '', // '3', '2', '1', 或空
+
         currentDrawHandIndex: 0,    // 当前轮到摸牌的 handIndex
 
         // ── 本轮结算结果弹窗 ──
@@ -465,6 +471,36 @@ Page({
         if (this.data.myHandGroups && this.data.myHandGroups.length > 0) {
             this._buildHandDisplay();
         }
+
+        // ---------------- [功能3] 全屏倒计时检测 ----------------
+        if (round.countdownEndTime) {
+            // 如果后端下发了 countdownEndTime，说明结算即将开始，启动本地倒计时
+            const timeLeft = round.countdownEndTime - Date.now();
+            if (timeLeft > 0 && !this._globalCountdownTimer) {
+                this.setData({ globalCountdownText: Math.ceil(timeLeft / 1000).toString() });
+                this._globalCountdownTimer = setInterval(() => {
+                    const remain = round.countdownEndTime - Date.now();
+                    if (remain <= 0) {
+                        clearInterval(this._globalCountdownTimer);
+                        this._globalCountdownTimer = null;
+                        this.setData({ globalCountdownText: '' });
+                    } else {
+                        const sec = Math.ceil(remain / 1000).toString();
+                        if (this.data.globalCountdownText !== sec) {
+                            this.setData({ globalCountdownText: sec });
+                        }
+                    }
+                }, 200);
+            }
+        } else {
+            // 如果没有，或者已经被清空（比如真正进入 settled 状态被覆写），则停止
+            if (this._globalCountdownTimer) {
+                clearInterval(this._globalCountdownTimer);
+                this._globalCountdownTimer = null;
+                this.setData({ globalCountdownText: '' });
+            }
+        }
+        // ----------------------------------------------------
 
         // 进入结算或新一轮开始 → 拉取自己的私牌
         if (status === 'drawing' && roundNumber !== prevRoundNumber) {

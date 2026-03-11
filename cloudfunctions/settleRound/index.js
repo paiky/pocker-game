@@ -201,6 +201,32 @@ exports.main = async (event, context) => {
             };
         }
 
+        // 4.5 倒计时逻辑：给前端 3 秒时间播放全屏倒计时动画
+        if (!round.countdownEndTime) {
+            // 设置倒计时结束时间为当前时间 + 3秒
+            const countdownEndTime = Date.now() + 3000;
+            await db.collection('rounds').doc(round._id).update({
+                data: { countdownEndTime }
+            });
+            // 在云端阻塞 3 秒钟
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            // 唤醒后重新查询有没有被别的并发请求结算抢夺
+            const latestRoundRes = await db.collection('rounds').doc(round._id).get();
+            if (!latestRoundRes.data || latestRoundRes.data.status === 'settled') {
+                return { success: true, message: '已被其他请求结算' };
+            }
+        } else {
+            // 如果已经有倒计时时间，如果是其他并发调用，只需计算还剩多久然后去睡即可
+            const now = Date.now();
+            if (now < round.countdownEndTime) {
+                await new Promise(resolve => setTimeout(resolve, round.countdownEndTime - now));
+                const latestRoundRes = await db.collection('rounds').doc(round._id).get();
+                if (!latestRoundRes.data || latestRoundRes.data.status === 'settled') {
+                    return { success: true, message: '已被其他请求结算' };
+                }
+            }
+        }
+
         // 5. 找庄家手牌（庄家始终 handIndex=0）
         const dealerHand = hands.find(h => h.playerId === round.dealerPlayerId && (h.handIndex ?? 0) === 0);
         if (!dealerHand) return { success: false, error: 'DEALER_HAND_NOT_FOUND' };

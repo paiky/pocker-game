@@ -1026,3 +1026,25 @@ page { height: 100%; background: #0a1f0f; overflow: hidden; }
   background: linear-gradient(135deg, #c9a84c, #8a6c28);
   color: #0d0d0d;
 }
+
+/* ===== [功能3] 自动结算全屏倒计时 ===== */
+.global-countdown-mask {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+}
+.global-countdown-text {
+  font-size: 240rpx;
+  font-weight: 900;
+  color: #ffd700;
+  text-shadow: 0 0 50rpx rgba(255,215,0,0.8), 0 0 100rpx rgba(255,215,0,0.5);
+  animation: giant-pulse 1s linear infinite;
+}
+@keyframes giant-pulse {
+  0%   { transform: scale(0.5); opacity: 0; }
+  20%  { transform: scale(1.2); opacity: 1; }
+  50%  { transform: scale(1); opacity: 1; }
+  80%  { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(0.5); opacity: 0; }
+}

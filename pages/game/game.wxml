@@ -563,4 +563,9 @@
   </view>
 </view>
 
+<!-- 全屏倒计时动画遮罩 -->
+<view class="global-countdown-mask" wx:if="{{globalCountdownText}}">
+  <text class="global-countdown-text">{{globalCountdownText}}</text>
+</view>
+
 </view>
