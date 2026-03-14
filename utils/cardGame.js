@@ -108,11 +108,20 @@ function isThreeCardStraight(effective) {
     const orders = effective.map(c => RANK_ORDER[c.rank]);
     if (orders.some(v => v === undefined)) return false; // 含未替换鬼牌
     orders.sort((a, b) => a - b);
-    // 普通连续
+    
+    // 1. 普通连续 (如 2-3-4 ... J-Q-K)
     if (orders[1] - orders[0] === 1 && orders[2] - orders[1] === 1) return true;
-    // Q-K-A：A 视为 14
-    const high = orders.map(v => v === 1 ? 14 : v).sort((a, b) => a - b);
-    return high[1] - high[0] === 1 && high[2] - high[1] === 1;
+    
+    // 2. 带有A的跨界顺子特例 (A的序数固定为1，排序后A一定在第一位[0])
+    if (orders[0] === 1) {
+        // Q-K-A (原始: 12, 13, 1 -> 排序后: 1, 12, 13)
+        if (orders[1] === 12 && orders[2] === 13) return true;
+        
+        // K-A-2 (原始: 13, 1, 2 -> 排序后: 1, 2, 13)
+        if (orders[1] === 2 && orders[2] === 13) return true;
+    }
+    
+    return false;
 }
 
 /**
