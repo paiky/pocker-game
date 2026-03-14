@@ -1139,61 +1139,12 @@ Page({
 
 
     _calculateOptimalJoker(cardIndex, cards, jokerSubs) {
-        const RANK_POINT = { A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 10, Q: 10, K: 10 };
-        const RANK_ORDER = { A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 };
+        const { evaluateHand } = require('../../utils/cardGame.js');
+        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const SUITS = ['♠', '♥', '♦', '♣'];
 
         const myHand = cards || this.data.myHand; // Use provided cards or fallback
         if (!myHand || myHand.length === 0) return null;
-
-        function getPoints(cards, subs) {
-            let sum = 0;
-            cards.forEach((c, idx) => {
-                if (c.isJoker) {
-                    const sub = subs[String(idx)];
-                    if (sub) sum += (RANK_POINT[sub.rank] || 0);
-                } else {
-                    sum += (RANK_POINT[c.rank] || 0);
-                }
-            });
-            return sum % 10;
-        }
-
-        function isStraight(effective) {
-            const orders = effective.map(c => RANK_ORDER[c.rank]);
-            if (orders.some(v => !v)) return false;
-            orders.sort((a, b) => a - b);
-            if (orders[1] - orders[0] === 1 && orders[2] - orders[1] === 1) return true;
-            const high = orders.map(v => v === 1 ? 14 : v).sort((a, b) => a - b);
-            return high[1] - high[0] === 1 && high[2] - high[1] === 1;
-        }
-
-        function evalHand(cards, subs) {
-            const effective = cards.map((c, idx) => c.isJoker && subs[String(idx)] ? { rank: subs[String(idx)].rank, suit: subs[String(idx)].suit } : c);
-            const pts = getPoints(cards, subs);
-            const n = effective.length;
-            if (n === 2) {
-                if (pts === 8 || pts === 9) {
-                    const same = effective[0].suit === effective[1].suit && effective[0].suit !== 'joker';
-                    return { m: same ? 2 : 1, p: pts };
-                }
-                if (effective[0].suit === effective[1].suit && effective[0].suit !== 'joker') return { m: 2, p: pts };
-                return { m: 1, p: pts };
-            }
-            if (n === 3) {
-                const same3 = effective.every(c => c.suit === effective[0].suit && c.suit !== 'joker');
-                const str3 = isStraight(effective);
-                if (same3 && str3) return { m: 8, p: pts };
-                const ranks = effective.map(c => c.rank);
-                if (ranks[0] === ranks[1] && ranks[1] === ranks[2]) return { m: 5, p: pts };
-                if (str3) return { m: 4, p: pts };
-                if (same3) return { m: 3, p: pts };
-                return { m: 1, p: pts };
-            }
-            return { m: 1, p: pts };
-        }
-
-        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-        const SUITS = ['♠', '♥', '♦', '♣'];
 
         let bestKey = null;
         let bestM = -1;
@@ -1203,11 +1154,11 @@ Page({
         for (const s of SUITS) {
             for (const r of RANKS) {
                 baseSubs[String(cardIndex)] = { rank: r, suit: s };
-                const res = evalHand(myHand, baseSubs);
+                const res = evaluateHand(myHand, baseSubs);
 
-                if (res.m > bestM || (res.m === bestM && res.p > bestP)) {
-                    bestM = res.m;
-                    bestP = res.p;
+                if (res.multiplier > bestM || (res.multiplier === bestM && res.points > bestP)) {
+                    bestM = res.multiplier;
+                    bestP = res.points;
                     bestKey = `${r}-${s}`;
                 }
             }

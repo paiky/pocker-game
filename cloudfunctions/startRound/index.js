@@ -62,7 +62,7 @@ exports.main = async (event, context) => {
             .orderBy('seat', 'asc')
             .get();
         const players = playerRes.data;
-        if (players.length < 2) return { success: false, error: 'NOT_ENOUGH_PLAYERS' };
+        if (players.length < 2) return { success: false, error: '玩家数量不够' };
 
         // 3. 校验调用者是房主或庄家
         const dealerPlayerId = room.dealerPlayerId
