@@ -1,0 +1,7 @@
+/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/network
+  Cache-Control: no-store

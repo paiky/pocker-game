@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#063c35">
+  <title>木虱鱼 · 联机检测</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #fffae7; font: 16px/1.6 system-ui, sans-serif; background: radial-gradient(ellipse at top, #116651, #042524 82%); min-height: 100vh; display: grid; place-items: center }
+    main { width: min(88vw, 390px); padding: 32px 0 }
+    h1 { font-size: 26px; margin: 0 0 6px; color: #ffe2a1 }
+    p { margin: 0; color: #c4e7dc; font-size: 14px; overflow-wrap: anywhere }
+    dl { margin: 30px 0 20px }
+    div { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #ffffff24 }
+    dd { margin: 0; color: #ffdd90; font-variant-numeric: tabular-nums }
+    button { font: inherit; font-weight: bold; color: #41290e; background: linear-gradient(#ffe69d,#efa941); border-radius: 26px; border: 0; width: 100%; padding: 12px; margin: 22px 0 14px }
+    button:disabled { opacity: .6 }
+  </style>
+</head>
+<body>
+<main>
+  <h1>木虱鱼 · 联机检测</h1>
+  <p id="address"></p>
+  <dl aria-live="polite">
+    <div><dt>页面加载</dt><dd id="page"></dd></div>
+    <div><dt>浏览器会话</dt><dd id="session">检测中</dd></div>
+    <div><dt>实时连接</dt><dd id="socket">等待</dd></div>
+    <div><dt>往返延迟中位数</dt><dd id="ping">等待</dd></div>
+    <div><dt>切回前台重连</dt><dd id="resume">待切换</dd></div>
+  </dl>
+  <strong id="result" role="status">正在检查连接…</strong>
+  <button id="run" disabled>再测一次</button>
+  <p>首次检测成功后，切到其他应用，等 10 秒再回来。请在 Wi-Fi 和手机流量下各测一次，分别截屏。结果仅在本页显示。</p>
+</main>
+<script>
+  const field = id => document.getElementById(id)
+  const format = ms => Math.round(ms) + ' ms'
+  field('address').textContent = location.host
+  field('page').textContent = format(performance.now())
+  async function checkSession(resuming) {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 8000)
+    try {
+      const paths = resuming ? ['/check/session'] : ['/check/start', '/check/session']
+      for (const path of paths) {
+        const response = await fetch(path, {cache: 'no-store', signal: controller.signal})
+        if (response.status !== 204) throw new Error('会话失败')
+      }
+    } finally { clearTimeout(timeout) }
+  }
+  function checkSocket() {
+    return new Promise((resolve, reject) => {
+      const url = new URL('/check/live', location.href)
+      url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+      const start = performance.now()
+      const ws = new WebSocket(url)
+      const samples = []
+      let sent
+      const timer = setTimeout(() => {
+        reject(new Error('实时连接超时'))
+        ws.close()
+      }, 12000)
+      const send = () => {
+        sent = performance.now()
+        ws.send('ping')
+      }
+      ws.onopen = () => {
+        field('socket').textContent = format(performance.now() - start)
+        send()
+      }
+      ws.onmessage = event => {
+        if (event.data !== 'pong') return ws.close()
+        samples.push(performance.now() - sent)
+        if (samples.length < 5) return send()
+        clearTimeout(timer)
+        field('ping').textContent = format(samples.sort((a,b) => a-b)[2])
+        resolve()
+        ws.close()
+      }
+      ws.onclose = () => {
+        clearTimeout(timer)
+        if (samples.length < 5) reject(new Error('实时连接中断'))
+      }
+    })
+  }
+  let canResume = false
+  async function run(resuming = false) {
+    canResume = false
+    field('resume').textContent = resuming ? '重连中' : '待切换'
+    field('run').disabled = true
+    field('result').textContent = '正在检查连接…'
+    field('session').textContent = '检测中'
+    field('ping').textContent = field('socket').textContent = '等待'
+    let step = 'session'
+    try {
+      await checkSession(resuming)
+      field('session').textContent = '正常'
+      step = 'socket'
+      field('socket').textContent = '连接中'
+      await checkSocket()
+      canResume = true
+      if (resuming) field('resume').textContent = '正常'
+      field('result').textContent = '连接正常，已收到 5 次回应'
+    } catch {
+      if (resuming) field('resume').textContent = '失败'
+      field(step).textContent = '失败'
+      field('result').textContent = step === 'session' ? '会话验证失败，请检查网络与 Cookie' : '实时连接失败，请切换网络重试'
+    } finally { field('run').disabled = false }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && canResume) run(true)
+  })
+  field('run').onclick = () => run()
+  run()
+</script>
+</body>
+</html>

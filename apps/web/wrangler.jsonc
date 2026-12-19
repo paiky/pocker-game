@@ -1,0 +1,10 @@
+{
+  "name": "mushiyu",
+  "compatibility_date": "2026-06-01",
+  "pages_build_output_dir": "./dist",
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "GameRoom", "script_name": "mushiyu-rooms" }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@fish/web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fish/game-rules": "workspace:*",
+    "@fish/protocol": "workspace:*",
+    "vue": "^3.5.26"
+  }
+}
