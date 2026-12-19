@@ -2,3 +2,15 @@ node_modules/
 .DS_Store
 env.js
 project.private.config.json
+dist/
+.env
+.env.local
+.dev.vars
+.wrangler/
+.env.*
+!.env.example
+.dev.vars.*
+!.dev.vars.example
+/bgm/*
+!/bgm/01-teahouse.mp3
+/宣传视频/
