@@ -22,6 +22,14 @@
 3. 用 Wi-Fi 和 5G 各一台手机连续玩三局，试一次改组和换庄。局中切到其他应用约 10 秒再返回，核对原座位、手牌、计时和当前行动组。另测一次 Wi-Fi 切换到流量，记录回桌时长。超时行动以服务器最新状态为准。
 4. 结束房间，双方重新打开原链接核对战报、每局分差与累计分。记录机型、网络、微信版本和异常出现的步骤。
 
+## GitHub Actions 发布
+
+`.github/workflows/release.yml` 在拉取请求、推送 `main` 和手动运行时执行规则测试、临时 PostgreSQL 集成测试、类型检查和构建。仅 `main` 的推送或手动运行可发布。
+
+在 GitHub 仓库 Settings → Secrets and variables → Actions 中，先将限定到游戏账户、具备 Workers Scripts 和 Cloudflare Pages 编辑权限的 API 令牌保存为 Secret `CLOUDFLARE_API_TOKEN`，再将账户 ID 保存为 Variable `CLOUDFLARE_ACCOUNT_ID`。账户变量为空时仅执行验证。删除该变量可暂停自动发布。
+
+首次启用后在 Actions → Verify and deploy 选择 `main` 手动运行，核对 Worker 和 Pages 发布日志、`/api/session` 响应及双人入座。若 Worker 成功但 Pages 失败，检查两个版本的协议兼容性，修复后重新运行。回退代码时在 `main` 提交回退并重新验证。Git 标签只保存代码，房间数据由 Durable Objects 管理。
+
 ## 云端部署和本地预览
 
 本次发布使用 Wrangler 4.176.0。Pages 项目为 mushiyu，生产分支为 main。账户已配置 mushiyu.workers.dev，房间 Worker 关闭公共地址，通过 ROOMS 绑定供 Pages Functions 调用。各房间独立持久化在 SQLite 中。个人电脑与本地 PostgreSQL 可独立停机。
