@@ -1,0 +1,12 @@
+{
+  "name": "@fish/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fish/game-rules": "workspace:*",
+    "@fish/protocol": "workspace:*",
+    "@fish/db": "workspace:*",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": { "@types/ws": "^8.18.1" }
+}

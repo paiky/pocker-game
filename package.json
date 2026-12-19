@@ -1,0 +1,27 @@
+{
+  "name": "mushiyu",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite apps/web",
+    "friends": "node --env-file-if-exists=.env.local services/game-server/src/server.ts --friends",
+    "server": "node services/game-server/src/server.ts",
+    "build": "pnpm typecheck && vite build apps/web",
+    "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.cloudflare.json",
+    "test:db": "node --test services/game-server/tests/store.integration.ts",
+    "test": "node --test packages/game-rules/tests/*.test.ts services/game-server/tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "^24.10.0",
+    "@types/qrcode-terminal": "^0.12.2",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "qrcode-terminal": "0.12.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "vue-tsc": "^3.2.0"
+  }
+}
