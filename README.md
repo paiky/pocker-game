@@ -1,7 +1,7 @@
 [![赛博木虱鱼 · 潮汕扑克 · 2～6 人好友局，微信扫码开玩](docs/assets/banner.webp)](https://fish.dingpin.app/)
 
 <p align="center">
-  <strong><a href="https://fish.dingpin.app/">创建好友房</a>　·　<a href="https://fish.dingpin.app/practice">单人试玩</a>　·　<a href="docs/游戏规则.md">游戏规则</a>　·　<a href="docs/assets/qrcode.png">放大二维码</a></strong>
+  <strong><a href="https://fish.dingpin.app/">创建好友房</a>　·　<a href="https://fish.dingpin.app/practice">单人试玩</a>　·　<a href="https://github.com/paiky/pocker-game/releases/download/v2.0.0/mushiyu-v2.0.0-trailer.mp4">下载宣传片</a>　·　<a href="docs/游戏规则.md">游戏规则</a>　·　<a href="docs/assets/qrcode.png">放大二维码</a></strong>
 </p>
 
 **赛博木虱鱼**是一款适合手机竖屏玩的潮汕扑克牌游戏。微信或浏览器点开就能玩。一个人可以先跟电脑练习，朋友到齐了就发链接组局。
@@ -19,7 +19,10 @@
 手里有 ♣K 和 ♣A，第三张摸到鬼牌。把它当作 ♣Q，就能凑成 **♣Q、♣K、♣A 同花顺 ×8**。你也可以直接采用系统推荐的牌面。
 
 <p align="center">
-  <img src="docs/assets/gameplay.gif" width="270" alt="四人开局、摸牌、选择鬼牌、亮牌比倍和结算的实机演示">
+  <a href="https://github.com/paiky/pocker-game/releases/download/v2.0.0/mushiyu-v2.0.0-trailer.mp4">
+    <img src="docs/assets/gameplay.gif" width="270" alt="四人开局、摸牌、选择鬼牌、亮牌比倍和结算的实机演示"><br>
+    下载有声宣传片（33 秒 · MP4 · 5.71 MB）
+  </a>
 </p>
 
 - **看牌型**　无鬼起手 8、9 点是天牌，自动亮出。普通牌按点数比，特殊牌型和例外见[完整规则与 20 个牌例](docs/游戏规则.md)。
@@ -104,4 +107,4 @@ Cloudflare 发布、GitHub Actions 配置和微信真机验收见[联机验证�
 
 ## 项目历史
 
-项目从微信小程序迁移到 H5，首个 H5 正式版为 [v2.0.0](https://github.com/paiky/pocker-game/tree/v2.0.0)。原小程序及云函数保存在 [legacy/miniprogram](legacy/miniprogram/)，可通过 [legacy-miniprogram 标签](https://github.com/paiky/pocker-game/tree/legacy-miniprogram) 查看原始目录。
+项目从微信小程序迁移到 H5，首个 H5 正式版为 [v2.0.0](https://github.com/paiky/pocker-game/releases/tag/v2.0.0)。原小程序及云函数保存在 [legacy/miniprogram](legacy/miniprogram/)，可通过 [legacy-miniprogram 标签](https://github.com/paiky/pocker-game/tree/legacy-miniprogram) 查看原始目录。
